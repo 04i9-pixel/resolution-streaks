@@ -40,7 +40,7 @@ label{color:var(--soft)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // PASTE YOUR TWO VALUES HERE
-const URL_ = 'https://toqlsltssbkrsyruliky.supabase.co', KEY = 'sb_publishable_MxMBh4662VLTW0rWKXt33g_qvIjle7K';
+const URL_ = 'YOUR_PROJECT_URL', KEY = 'YOUR_PUBLISHABLE_KEY';
 
 const app=document.getElementById('app');
 const $=id=>document.getElementById(id);
@@ -121,5 +121,5 @@ app.onclick=async e=>{
 };
 
 if(URL_.startsWith('YOUR'))app.textContent='Almost there: add your Supabase URL and key in index.html.';
-else{db=supabase.createClient(URL_,KEY);load();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!/INPUT/.test(document.activeElement.tagName))load()})}
+else{const clean=(URL_.trim().match(/^https?:\/\/[^\/\s]+/)||[URL_.trim()])[0];db=supabase.createClient(clean,KEY.trim());load();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!/INPUT/.test(document.activeElement.tagName))load()})}
 </script></body></html>

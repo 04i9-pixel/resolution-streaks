@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Streaks">
+<title>Resolution Streaks</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f2;--card:#fff;--ink:#12332f;--soft:#57726d;--go:#f2a900;--line:#cfdedb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2523;--card:#173430;--ink:#eef4f2;--soft:#9dbab4;--line:#2c4e49;color-scheme:dark}}
+body{margin:0 auto;max-width:460px;padding:calc(20px + env(safe-area-inset-top)) 16px 40px;background:var(--bg);color:var(--ink);font:16px 'Bricolage Grotesque',system-ui,sans-serif}
+h1{font-size:2rem;margin:0 0 16px}h2{font-size:1.2rem;margin:28px 0 8px}
+input,button{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:var(--card);box-sizing:border-box}
+input:not([type=checkbox]){width:100%;margin-bottom:8px}
+button{cursor:pointer}.main{background:var(--go);border-color:var(--go);color:#12332f;font-weight:700}
+.r{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.n{font-size:2rem;font-weight:700}
+.days{display:flex;gap:4px;margin:10px 0}.days i{flex:1;height:18px;border-radius:5px;background:var(--line)}.days i.on{background:var(--go)}
+small{color:var(--soft)}.link{background:none;border:0;padding:6px 0;text-decoration:underline;color:var(--soft)}
+</style></head><body>
+<div id="app">Loading…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// PASTE YOUR TWO VALUES HERE
+const URL_ = 'YOUR_PROJECT_URL', KEY = 'YOUR_PUBLISHABLE_KEY';
+
+const app=document.getElementById('app');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return key(d)};
+let db,me;
+
+function streak(set){let i=set.has(ago(0))?0:1,n=0;while(set.has(ago(i++)))n++;return n}
+async function run(q){const{data,error}=await q;if(error){alert(error.message);throw error}return data}
+
+function card(r,mine){
+  const s=new Set(r.checkins.map(c=>c.day)),done=s.has(ago(0));
+  let dots='';for(let i=13;i>=0;i--)dots+=`<i class="${s.has(ago(i))?'on':''}"></i>`;
+  return `<div class="r"><div class="top"><div><b>${esc(r.title)}</b><br><small>${r.private?'Only you':''}</small></div><div><span class="n">${streak(s)}</span> <small>day streak</small></div></div>
+  <div class="days" aria-label="Last 14 days">${dots}</div>`+
+  (mine?`<div class="top"><button class="${done?'':'main'}" data-check="${r.id}" data-done="${done?1:''}">${done?'Done today ✓ (undo)':'I did it today'}</button><button class="link" data-del="${r.id}">Delete</button></div>`:'')+'</div>';
+}
+
+function signIn(){
+  app.innerHTML=`<h1>Keep your resolutions, together</h1>
+  <input id="name" placeholder="First name (new accounts)"><input id="email" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)">
+  <label><input type="checkbox" id="age"> I’m 13 or older (new accounts)</label>
+  <p><button class="main" id="up">Create account</button> <button id="in">Sign in</button></p>`;
+  const creds=()=>({email:$('email').value.trim(),password:$('pw').value});
+  $('in').onclick=()=>run(db.auth.signInWithPassword(creds())).then(load);
+  $('up').onclick=async()=>{
+    if(!$('name').value.trim()||!$('age').checked)return alert('Add your first name and check the age box.');
+    await run(db.auth.signUp({...creds(),options:{data:{name:$('name').value.trim()}}}));load();
+  };
+}
+
+async function load(){
+  const{data:{session}}=await db.auth.getSession();
+  if(!session)return signIn();
+  me=session.user.id;
+  const[people,links,res]=await Promise.all([
+    run(db.from('profiles').select()),
+    run(db.from('friendships').select()),
+    run(db.from('resolutions').select('*,checkins(day)').order('created_at'))]);
+  const who=id=>people.find(p=>p.id===id)||{name:'Friend'};
+  const mine=res.filter(r=>r.user_id===me);
+  const asks=links.filter(l=>!l.accepted&&l.addressee===me);
+  const friends=links.filter(l=>l.accepted).map(l=>l.requester===me?l.addressee:l.requester);
+  app.innerHTML=`<h1>Hi, ${esc(who(me).name)}</h1>
+  ${mine.map(r=>card(r,true)).join('')||'<p>Add your first resolution below.</p>'}
+  <input id="title" maxlength="80" placeholder="New resolution, like “Walk 20 minutes”">
+  <label><input type="checkbox" id="priv"> Keep it private</label> <button class="main" id="add">Add</button>
+  <h2>Friends</h2>
+  <p>Your friend code: <b>${esc(who(me).code)}</b></p>
+  ${asks.map(l=>`<p>${esc(who(l.requester).name)} wants to be friends <button class="main" data-yes="${l.requester}">Accept</button> <button data-no="${l.requester}">Decline</button></p>`).join('')}
+  ${friends.map(f=>`<h2>${esc(who(f).name)} <button class="link" data-no="${f}">Remove</button></h2>`+res.filter(r=>r.user_id===f).map(r=>card(r)).join('')).join('')}
+  <input id="code" placeholder="Enter a friend’s code"><button id="req">Send request</button>
+  <p><button class="link" id="out">Sign out</button></p>`;
+  $('add').onclick=async()=>{const title=$('title').value.trim();if(!title)return;await run(db.from('resolutions').insert({title,private:$('priv').checked}));load()};
+  $('req').onclick=async()=>{alert(await run(db.rpc('add_friend',{friend_code:$('code').value})));load()};
+  $('out').onclick=async()=>{await db.auth.signOut();load()};
+}
+
+app.onclick=async e=>{
+  const d=e.target.dataset;
+  if(d.check){const t=db.from('checkins');await run(d.done?t.delete().match({resolution_id:d.check,day:ago(0)}):t.insert({resolution_id:d.check,day:ago(0)}))}
+  else if(d.del){if(!confirm('Delete this resolution and its streak?'))return;await run(db.from('resolutions').delete().eq('id',d.del))}
+  else if(d.yes)await run(db.from('friendships').update({accepted:true}).match({requester:d.yes,addressee:me}));
+  else if(d.no){if(!confirm('Remove this person?'))return;await run(db.from('friendships').delete().or(`requester.eq.${d.no},addressee.eq.${d.no}`))}
+  else return;
+  load();
+};
+
+if(URL_.startsWith('YOUR'))app.textContent='Almost there: add your Supabase URL and key in index.html.';
+else{db=supabase.createClient(URL_,KEY);load();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!/INPUT/.test(document.activeElement.tagName))load()})}
+</script></body></html>

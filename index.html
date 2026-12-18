@@ -35,12 +35,26 @@ label{color:var(--soft)}
 .sw{display:flex;gap:12px;margin:6px 0 10px}
 .sw button{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid transparent}
 .sw button.sel{border-color:#fff;box-shadow:0 0 18px rgba(255,255,255,.45)}
+.flame{display:inline-block;font-size:1.5rem;transform-origin:50% 90%;animation:flick 1.3s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(var(--a-rgb),.9))}
+.flame.off{animation:none;filter:grayscale(1);opacity:.3}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.14) rotate(3deg)}}
+.lvl{display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.lvl b{padding:6px 12px;border-radius:14px;background:linear-gradient(100deg,var(--a),var(--b));color:#0b0820;font-weight:900;white-space:nowrap}
+.xp{flex:1}.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 12px rgba(var(--b-rgb),.7);transition:width .6s}
+.xp small{display:block;margin-top:4px}
+.badges{margin:2px 0 0;font-size:.85rem;color:var(--soft)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+#toast{position:fixed;left:50%;top:calc(24px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:60;max-width:90%;text-align:center;padding:14px 20px;border-radius:20px;font-weight:900;color:#0b0820;background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 10px 40px rgba(var(--a-rgb),.55);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+#toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.flame{animation:none}}
 </style></head><body>
+<canvas id="fx"></canvas><div id="toast"></div>
 <div id="app">Loading…</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // PASTE YOUR TWO VALUES HERE
-const URL_ = 'https://toqlsltssbkrsyruliky.supabase.co', KEY = 'sb_publishable_MxMBh4662VLTW0rWKXt33g_qvIjle7K';
+const URL_ = 'YOUR_PROJECT_URL', KEY = 'YOUR_PUBLISHABLE_KEY';
 
 const app=document.getElementById('app');
 const $=id=>document.getElementById(id);
@@ -58,14 +72,29 @@ const swatches=()=>`<div class="sw">${Object.entries(THEMES).map(([k,t])=>`<butt
 setTheme(theme);
 
 
+const MILES=[7,30,100],LEVELS=['Spark','Ember','Flicker','Blaze','Inferno','Nova','Supernova'];
+let fxOn=true;try{fxOn=localStorage.getItem('fx')!=='off'}catch(e){}
+function best(set){const d=[...set].sort();let b=0,c=0,p=null;for(const x of d){c=p&&(new Date(x)-new Date(p))/864e5===1?c+1:1;b=Math.max(b,c);p=x}return b}
+function stats(list){let xp=0;for(const r of list){const s=new Set(r.checkins.map(c=>c.day));xp+=s.size*10+MILES.filter(m=>best(s)>=m).reduce((a,m)=>a+m*5,0)}
+  const lv=Math.floor(Math.sqrt(xp/40)),lo=lv*lv*40,hi=(lv+1)*(lv+1)*40;return{xp,lv:lv+1,pct:Math.round((xp-lo)/(hi-lo)*100),next:hi-xp}}
+function beep(big){if(!fxOn)return;try{const C=window.AudioContext||window.webkitAudioContext,a=new C();(big?[523,659,784,1047,1319]:[523,659,784]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='sine';o.connect(g);g.connect(a.destination);const t=a.currentTime+i*.09;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(big?[40,60,40,60,120]:[30,40,60])}catch(e){}}
+function confetti(big){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cv=$('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cs=getComputedStyle(document.documentElement),col=[cs.getPropertyValue('--a'),cs.getPropertyValue('--b'),'#ffffff','#ffd84a'];
+  const P=Array.from({length:big?200:110},()=>({x:innerWidth/2,y:innerHeight*.7,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,s:4+Math.random()*6,c:col[Math.random()*4|0],r:Math.random()*6}));
+  let f=0;(function go(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<110)requestAnimationFrame(go);else x.clearRect(0,0,cv.width,cv.height)})()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3200)}
+function celebrate(r){const s=new Set(r.checkins.map(c=>c.day));s.add(ago(0));const n=streak(s),hit=MILES.includes(n);
+  if(fxOn){beep(hit);confetti(hit)}if(hit)toast('🏆 '+n+'-day streak on “'+r.title+'”!')}
+let RES=[];
 function streak(set){let i=set.has(ago(0))?0:1,n=0;while(set.has(ago(i++)))n++;return n}
 async function run(q){const{data,error}=await q;if(error){alert(error.message);throw error}return data}
 
 function card(r,mine){
   const s=new Set(r.checkins.map(c=>c.day)),done=s.has(ago(0));
   let dots='';for(let i=13;i>=0;i--)dots+=`<i class="${s.has(ago(i))?'on':''}"></i>`;
-  return `<div class="r"><div class="top"><div><span class="t">${esc(r.title)}</span><br><small>${r.private?'Only you':'Shared with friends'}</small></div><div><span class="n">${streak(s)}</span> <small>day streak</small></div></div>
-  <div class="days" aria-label="Last 14 days">${dots}</div>`+
+  return `<div class="r"><div class="top"><div><span class="t">${esc(r.title)}</span><br><small>${r.private?'Only you':'Shared with friends'}</small></div><div style="text-align:right"><span class="flame ${streak(s)?'':'off'}" style="font-size:${Math.min(1.4+streak(s)*.04,2.4)}rem">🔥</span> <span class="n">${streak(s)}</span><br><small>day streak</small></div></div>
+  <div class="days" aria-label="Last 14 days">${dots}</div>${MILES.filter(m=>best(s)>=m).length?`<p class="badges">${MILES.filter(m=>best(s)>=m).map(m=>'🏅 '+m+' days').join('  ')}</p>`:''}`+
   (mine?`<div class="top"><button class="${done?'ok':'main'}" data-check="${r.id}" data-done="${done?1:''}">${done?'Done today ✓ (undo)':'I did it today'}</button><button class="link" data-del="${r.id}">Delete</button></div>`:'')+'</div>';
 }
 
@@ -91,11 +120,12 @@ async function load(){
     run(db.from('friendships').select()),
     run(db.from('resolutions').select('*,checkins(day)').order('created_at'))]);
   const who=id=>people.find(p=>p.id===id)||{name:'Friend'};
-  const mine=res.filter(r=>r.user_id===me);
+  const mine=res.filter(r=>r.user_id===me);RES=mine;const st=stats(mine),isDone=r=>r.checkins.some(c=>c.day===ago(0)),todo=mine.filter(r=>!isDone(r)),dn=mine.filter(isDone);
   const asks=links.filter(l=>!l.accepted&&l.addressee===me);
   const friends=links.filter(l=>l.accepted).map(l=>l.requester===me?l.addressee:l.requester);
   app.innerHTML=`<h1>Hi, ${esc(who(me).name)}</h1><p class="sub">${mine.length?mine.filter(r=>r.checkins.some(c=>c.day===ago(0))).length+' of '+mine.length+' done today':'Start with one small habit.'}</p>
-  ${mine.map(r=>card(r,true)).join('')||'<p class="sub">No resolutions yet. Add your first one below.</p>'}
+  <div class="lvl"><b>Lv ${st.lv} ${LEVELS[Math.min(st.lv-1,LEVELS.length-1)]}</b><div class="xp"><div class="bar"><i style="width:${st.pct}%"></i></div><small>${st.xp} XP · ${st.next} to next level</small></div></div>
+  ${todo.length?'<h2>Today</h2>'+todo.map(r=>card(r,true)).join(''):mine.length?'<h2>All done today 🎉</h2>':''}${dn.length?'<h2>Done</h2>'+dn.map(r=>card(r,true)).join(''):''}${mine.length?'':'<p class="sub">No resolutions yet. Add your first one below.</p>'}
   <input id="title" maxlength="80" placeholder="New resolution, like “Walk 20 minutes”">
   <label><input type="checkbox" id="priv"> Keep it private</label> <button class="main" id="add">Add</button>
   <h2>Friends</h2>
@@ -103,15 +133,16 @@ async function load(){
   ${asks.map(l=>`<p>${esc(who(l.requester).name)} wants to be friends <button class="main" data-yes="${l.requester}">Accept</button> <button data-no="${l.requester}">Decline</button></p>`).join('')}
   ${friends.map(f=>`<h2>${esc(who(f).name)} <button class="link" data-no="${f}">Remove</button></h2>`+res.filter(r=>r.user_id===f).map(r=>card(r)).join('')).join('')}
   <input id="code" placeholder="Enter a friend’s code"><button id="req">Send request</button>
-  <h2>Colors</h2>${swatches()}<p><button class="link" id="out">Sign out</button></p>`;
+  <h2>Colors</h2>${swatches()}<label><input type="checkbox" id="fxbox" ${fxOn?'checked':''}> Sounds and vibration</label><p><button class="link" id="out">Sign out</button></p>`;
   $('add').onclick=async()=>{const title=$('title').value.trim();if(!title)return;await run(db.from('resolutions').insert({title,private:$('priv').checked}));load()};
   $('req').onclick=async()=>{alert(await run(db.rpc('add_friend',{friend_code:$('code').value})));load()};
+  $('fxbox').onchange=e=>{fxOn=e.target.checked;try{localStorage.setItem('fx',fxOn?'on':'off')}catch(x){}};
   $('out').onclick=async()=>{await db.auth.signOut();load()};
 }
 
 app.onclick=async e=>{
   const d=e.target.dataset;
-  if(d.check){const t=db.from('checkins');await run(d.done?t.delete().match({resolution_id:d.check,day:ago(0)}):t.insert({resolution_id:d.check,day:ago(0)}))}
+  if(d.check){if(!d.done){const r=RES.find(x=>x.id===d.check);if(r)celebrate(r)}const t=db.from('checkins');await run(d.done?t.delete().match({resolution_id:d.check,day:ago(0)}):t.insert({resolution_id:d.check,day:ago(0)}))}
   else if(d.del){if(!confirm('Delete this resolution and its streak?'))return;await run(db.from('resolutions').delete().eq('id',d.del))}
   else if(d.yes)await run(db.from('friendships').update({accepted:true}).match({requester:d.yes,addressee:me}));
   else if(d.no){if(!confirm('Remove this person?'))return;await run(db.from('friendships').delete().or(`requester.eq.${d.no},addressee.eq.${d.no}`))}

@@ -2,28 +2,45 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0820">
 <meta name="apple-mobile-web-app-title" content="Streaks">
 <title>Resolution Streaks</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef4f2;--card:#fff;--ink:#12332f;--soft:#57726d;--go:#f2a900;--line:#cfdedb}
-@media(prefers-color-scheme:dark){:root{--bg:#0f2523;--card:#173430;--ink:#eef4f2;--soft:#9dbab4;--line:#2c4e49;color-scheme:dark}}
-body{margin:0 auto;max-width:460px;padding:calc(20px + env(safe-area-inset-top)) 16px 40px;background:var(--bg);color:var(--ink);font:16px 'Bricolage Grotesque',system-ui,sans-serif}
-h1{font-size:2rem;margin:0 0 16px}h2{font-size:1.2rem;margin:28px 0 8px}
-input,button{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:var(--card);box-sizing:border-box}
-input:not([type=checkbox]){width:100%;margin-bottom:8px}
-button{cursor:pointer}.main{background:var(--go);border-color:var(--go);color:#12332f;font-weight:700}
-.r{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px}
-.top{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.n{font-size:2rem;font-weight:700}
-.days{display:flex;gap:4px;margin:10px 0}.days i{flex:1;height:18px;border-radius:5px;background:var(--line)}.days i.on{background:var(--go)}
-small{color:var(--soft)}.link{background:none;border:0;padding:6px 0;text-decoration:underline;color:var(--soft)}
+:root{--a:#ff5fb8;--b:#2de2d0;--a-rgb:255,95,184;--b-rgb:45,226,208;--bg:#0b0820;--ink:#f3f0ff;--soft:#a9a2d3;--line:rgba(255,255,255,.13);--card:rgba(255,255,255,.055);color-scheme:dark}
+*{-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:480px;min-height:100vh;padding:calc(26px + env(safe-area-inset-top)) 18px calc(60px + env(safe-area-inset-bottom));color:var(--ink);font:16px/1.4 'Nunito',system-ui,sans-serif;
+background:radial-gradient(520px 400px at 100% -8%,rgba(var(--a-rgb),.30),transparent 70%),radial-gradient(560px 460px at -10% 38%,rgba(var(--b-rgb),.17),transparent 70%),var(--bg);background-attachment:fixed}
+h1{font-size:2.2rem;font-weight:900;line-height:1.08;margin:0 0 6px;letter-spacing:-.5px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.1rem;font-weight:800;margin:32px 0 12px;color:var(--b);display:flex;justify-content:space-between;align-items:center}
+.sub{color:var(--soft);margin:0 0 20px}
+input,button{font:inherit;color:inherit;border-radius:18px;border:1px solid var(--line);padding:14px 16px;background:rgba(255,255,255,.07);box-sizing:border-box;transition:transform .12s,box-shadow .2s}
+input:not([type=checkbox]){width:100%;margin-bottom:10px}
+input::placeholder{color:var(--soft)}
+input:focus,button:focus-visible{outline:2px solid var(--b);box-shadow:0 0 20px rgba(var(--b-rgb),.45)}
+input[type=checkbox]{accent-color:var(--a);width:18px;height:18px;vertical-align:middle;margin-right:6px}
+button{cursor:pointer;font-weight:800}button:active{transform:scale(.97)}
+.main{background:linear-gradient(100deg,var(--a),var(--b));border:0;color:#0b0820;box-shadow:0 6px 26px rgba(var(--a-rgb),.4)}
+.ok{background:rgba(var(--b-rgb),.14);border-color:rgba(var(--b-rgb),.55);color:var(--b)}
+.r{position:relative;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;margin-bottom:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.t{font-weight:800;font-size:1.1rem}
+.n{font-size:2.6rem;font-weight:900;line-height:1;background:linear-gradient(180deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.days{display:flex;gap:4px;margin:14px 0}.days i{flex:1;height:22px;border-radius:8px;background:rgba(255,255,255,.09)}
+.days i.on{background:linear-gradient(180deg,var(--b),var(--a));box-shadow:0 0 12px rgba(var(--b-rgb),.6)}
+small{color:var(--soft)}.link{background:none;border:0;padding:6px 2px;text-decoration:underline;color:var(--soft);font-weight:600}
+label{color:var(--soft)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 6px}
+.code{display:inline-block;padding:6px 14px;border-radius:12px;border:1px dashed rgba(var(--b-rgb),.6);color:var(--b);font-weight:900;letter-spacing:2px}
+.sw{display:flex;gap:12px;margin:6px 0 10px}
+.sw button{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid transparent}
+.sw button.sel{border-color:#fff;box-shadow:0 0 18px rgba(255,255,255,.45)}
 </style></head><body>
 <div id="app">Loading…</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // PASTE YOUR TWO VALUES HERE
-const URL_ = 'https://toqlsltssbkrsyruliky.supabase.co', KEY = 'sb_publishable_MxMBh4662VLTW0rWKXt33g_qvIjle7K';
+const URL_ = 'YOUR_PROJECT_URL', KEY = 'YOUR_PUBLISHABLE_KEY';
 
 const app=document.getElementById('app');
 const $=id=>document.getElementById(id);
@@ -31,6 +48,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return key(d)};
 let db,me;
+const THEMES={aurora:['#ff5fb8','#2de2d0','#0b0820'],ocean:['#4aa8ff','#2de2d0','#06142b'],sunset:['#ff8a3d','#ff4f9a','#1c0b1f'],forest:['#9be04a','#2de2a0','#07190f'],grape:['#b56bff','#ff5fb8','#12082b']};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)).join(',');
+let theme='aurora';try{theme=localStorage.getItem('theme')||'aurora'}catch(e){}
+function setTheme(n){if(!THEMES[n])n='aurora';theme=n;const t=THEMES[n],r=document.documentElement.style;
+  r.setProperty('--a',t[0]);r.setProperty('--b',t[1]);r.setProperty('--bg',t[2]);r.setProperty('--a-rgb',rgb(t[0]));r.setProperty('--b-rgb',rgb(t[1]));
+  document.querySelector('meta[name=theme-color]').content=t[2];try{localStorage.setItem('theme',n)}catch(e){}}
+const swatches=()=>`<div class="sw">${Object.entries(THEMES).map(([k,t])=>`<button class="${k===theme?'sel':''}" data-theme="${k}" aria-label="${k} colors" style="background:linear-gradient(135deg,${t[0]},${t[1]})"></button>`).join('')}</div>`;
+setTheme(theme);
+
 
 function streak(set){let i=set.has(ago(0))?0:1,n=0;while(set.has(ago(i++)))n++;return n}
 async function run(q){const{data,error}=await q;if(error){alert(error.message);throw error}return data}
@@ -38,16 +64,16 @@ async function run(q){const{data,error}=await q;if(error){alert(error.message);t
 function card(r,mine){
   const s=new Set(r.checkins.map(c=>c.day)),done=s.has(ago(0));
   let dots='';for(let i=13;i>=0;i--)dots+=`<i class="${s.has(ago(i))?'on':''}"></i>`;
-  return `<div class="r"><div class="top"><div><b>${esc(r.title)}</b><br><small>${r.private?'Only you':''}</small></div><div><span class="n">${streak(s)}</span> <small>day streak</small></div></div>
+  return `<div class="r"><div class="top"><div><span class="t">${esc(r.title)}</span><br><small>${r.private?'Only you':'Shared with friends'}</small></div><div><span class="n">${streak(s)}</span> <small>day streak</small></div></div>
   <div class="days" aria-label="Last 14 days">${dots}</div>`+
-  (mine?`<div class="top"><button class="${done?'':'main'}" data-check="${r.id}" data-done="${done?1:''}">${done?'Done today ✓ (undo)':'I did it today'}</button><button class="link" data-del="${r.id}">Delete</button></div>`:'')+'</div>';
+  (mine?`<div class="top"><button class="${done?'ok':'main'}" data-check="${r.id}" data-done="${done?1:''}">${done?'Done today ✓ (undo)':'I did it today'}</button><button class="link" data-del="${r.id}">Delete</button></div>`:'')+'</div>';
 }
 
 function signIn(){
-  app.innerHTML=`<h1>Keep your resolutions, together</h1>
+  app.innerHTML=`<h1>Keep your resolutions, together</h1><p class="sub">Build daily streaks and cheer on your friends.</p>
   <input id="name" placeholder="First name (new accounts)"><input id="email" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)">
   <label><input type="checkbox" id="age"> I’m 13 or older (new accounts)</label>
-  <p><button class="main" id="up">Create account</button> <button id="in">Sign in</button></p>`;
+  <p><button class="main" id="up">Create account</button> <button id="in">Sign in</button></p>${swatches()}`;
   const creds=()=>({email:$('email').value.trim(),password:$('pw').value});
   $('in').onclick=()=>run(db.auth.signInWithPassword(creds())).then(load);
   $('up').onclick=async()=>{
@@ -68,16 +94,16 @@ async function load(){
   const mine=res.filter(r=>r.user_id===me);
   const asks=links.filter(l=>!l.accepted&&l.addressee===me);
   const friends=links.filter(l=>l.accepted).map(l=>l.requester===me?l.addressee:l.requester);
-  app.innerHTML=`<h1>Hi, ${esc(who(me).name)}</h1>
-  ${mine.map(r=>card(r,true)).join('')||'<p>Add your first resolution below.</p>'}
+  app.innerHTML=`<h1>Hi, ${esc(who(me).name)}</h1><p class="sub">${mine.length?mine.filter(r=>r.checkins.some(c=>c.day===ago(0))).length+' of '+mine.length+' done today':'Start with one small habit.'}</p>
+  ${mine.map(r=>card(r,true)).join('')||'<p class="sub">No resolutions yet. Add your first one below.</p>'}
   <input id="title" maxlength="80" placeholder="New resolution, like “Walk 20 minutes”">
   <label><input type="checkbox" id="priv"> Keep it private</label> <button class="main" id="add">Add</button>
   <h2>Friends</h2>
-  <p>Your friend code: <b>${esc(who(me).code)}</b></p>
+  <p>Your friend code <span class="code">${esc(who(me).code)}</span></p>
   ${asks.map(l=>`<p>${esc(who(l.requester).name)} wants to be friends <button class="main" data-yes="${l.requester}">Accept</button> <button data-no="${l.requester}">Decline</button></p>`).join('')}
   ${friends.map(f=>`<h2>${esc(who(f).name)} <button class="link" data-no="${f}">Remove</button></h2>`+res.filter(r=>r.user_id===f).map(r=>card(r)).join('')).join('')}
   <input id="code" placeholder="Enter a friend’s code"><button id="req">Send request</button>
-  <p><button class="link" id="out">Sign out</button></p>`;
+  <h2>Colors</h2>${swatches()}<p><button class="link" id="out">Sign out</button></p>`;
   $('add').onclick=async()=>{const title=$('title').value.trim();if(!title)return;await run(db.from('resolutions').insert({title,private:$('priv').checked}));load()};
   $('req').onclick=async()=>{alert(await run(db.rpc('add_friend',{friend_code:$('code').value})));load()};
   $('out').onclick=async()=>{await db.auth.signOut();load()};
@@ -89,6 +115,7 @@ app.onclick=async e=>{
   else if(d.del){if(!confirm('Delete this resolution and its streak?'))return;await run(db.from('resolutions').delete().eq('id',d.del))}
   else if(d.yes)await run(db.from('friendships').update({accepted:true}).match({requester:d.yes,addressee:me}));
   else if(d.no){if(!confirm('Remove this person?'))return;await run(db.from('friendships').delete().or(`requester.eq.${d.no},addressee.eq.${d.no}`))}
+  else if(d.theme){setTheme(d.theme);document.querySelectorAll('.sw button').forEach(b=>b.classList.toggle('sel',b.dataset.theme===d.theme));return}
   else return;
   load();
 };
